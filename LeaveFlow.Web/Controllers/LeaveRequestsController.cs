@@ -1,5 +1,6 @@
 using LeaveFlow.Web.Data;
 using LeaveFlow.Web.Models;
+using LeaveFlow.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -10,10 +11,12 @@ namespace LeaveFlow.Web.Controllers;
 public class LeaveRequestsController : Controller
 {
     private readonly AppDbContext _db;
+    private readonly LeaveWorkflowService _workflow;
 
-    public LeaveRequestsController(AppDbContext db)
+    public LeaveRequestsController(AppDbContext db, LeaveWorkflowService workflow)
     {
         _db = db;
+        _workflow = workflow;
     }
 
     // GET /LeaveRequests
@@ -63,6 +66,20 @@ public class LeaveRequestsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Approve(int id)
+    {
+        var (success, message) = await _workflow.ApproveAsync(id);
+
+        if (success)
+            TempData["Success"] = message;
+        else
+            TempData["ErrorMessage"] = message;
+
+        return RedirectToAction(nameof(Index));
+    }
 
     private async Task LoadDropdownsAsync()
     {

@@ -7,8 +7,17 @@
 <h1>Leave requests</h1>
 
 <p>
-    <a asp-action="Create" class="btn btn-primary">Create New Leave Request</a>
+    <a asp-action="Create" class="btn btn-primary">New leave request</a>
 </p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
 
 <table class="table table-striped">
     <thead>
@@ -20,6 +29,7 @@
             <th>To</th>
             <th>Days</th>
             <th>Status</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -33,6 +43,14 @@
                 <td>@request.EndDate.ToString("yyyy-MM-dd")</td>
                 <td>@(request.EndDate.DayNumber - request.StartDate.DayNumber + 1)</td>
                 <td>@request.Status</td>
+                <td>
+                    @if (request.Status == "Pending")
+                    {
+                        <form asp-action="Approve" asp-route-id="@request.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                        </form>
+                    }
+                </td>
             </tr>
         }
     </tbody>
