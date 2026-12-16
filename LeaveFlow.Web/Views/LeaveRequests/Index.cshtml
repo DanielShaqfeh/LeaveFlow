@@ -1,0 +1,39 @@
+@model List<LeaveFlow.Web.Models.LeaveRequest>
+
+@{
+    ViewData["Title"] = "Leave requests";
+}
+
+<h1>Leave requests</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Leave Request</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Department</th>
+            <th>Type</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Days</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var request in Model)
+        {
+            <tr>
+                <td>@request.Employee.FullName</td>
+                <td>@request.Employee.Department.Name</td>
+                <td>@request.LeaveType.Name</td>
+                <td>@request.StartDate.ToString("yyyy-MM-dd")</td>
+                <td>@request.EndDate.ToString("yyyy-MM-dd")</td>
+                <td>@(request.EndDate.DayNumber - request.StartDate.DayNumber + 1)</td>
+                <td>@request.Status</td>
+            </tr>
+        }
+    </tbody>
+</table>
