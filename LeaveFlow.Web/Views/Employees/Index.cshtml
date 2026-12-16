@@ -10,6 +10,11 @@
     <a asp-action="Create" class="btn btn-primary">Add employee</a>
 </p>
 
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
 <table class="table table-striped">
     <thead>
         <tr>
@@ -17,6 +22,7 @@
             <th>Email</th>
             <th>Department</th>
             <th>Leave balance</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -27,6 +33,11 @@
                 <td>@employee.Email</td>
                 <td>@employee.Department.Name</td>
                 <td>@employee.LeaveBalance</td>
+                <td>
+                    <form asp-action="Delete" asp-route-id="@employee.Id" method="post">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
             </tr>
         }
     </tbody>

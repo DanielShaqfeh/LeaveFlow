@@ -64,6 +64,28 @@ public class EmployeesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var employee = await _db.Employees.FindAsync(id);
+        if (employee == null)
+        {
+            return NotFound();
+        }
+        bool hasRequests = await _db.LeaveRequests.AnyAsync(r => r.EmployeeId == id);
+        if(hasRequests)
+        {
+            TempData["ErrorMessage"] = "Cannot delete employee with existing leave requests.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        _db.Employees.Remove(employee);
+        await _db.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
+
     private async Task LoadDepartmentsAsync()
     {
         var departments = await _db.Departments.OrderBy(d => d.Name).ToListAsync();
